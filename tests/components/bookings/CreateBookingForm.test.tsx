@@ -11,9 +11,11 @@ import {
 import { createBooking } from '@/lib/api/booking';
 import type { BookingView } from '@/lib/types/booking';
 import { getClassTypes, getDanceClass } from '@/lib/api/danceClass';
+import { getPublicStudioSettings } from '@/lib/api/settings';
 
 jest.mock('@/lib/api/booking', () => ({ createBooking: jest.fn() }));
 jest.mock('@/lib/api/danceClass', () => ({ getClassTypes: jest.fn(), getDanceClass: jest.fn() }));
+jest.mock('@/lib/api/settings', () => ({ getPublicStudioSettings: jest.fn() }));
 
 // 2026-11-18 is a Wednesday, 2026-11-22 a Sunday.
 const start = new Date(2026, 10, 18, 10, 0);
@@ -106,6 +108,13 @@ beforeEach(() => {
     pricePerHour: 20,
     role: 'ROLE_USER',
   });
+  jest.mocked(getPublicStudioSettings).mockReset().mockResolvedValue({
+    studioName: 'ACS',
+    recurringMaxDates: 12,
+    recurringMaxActive: 5,
+    sharedRoomMax: 3,
+    cancellationWindowHours: 24,
+  });
   jest
     .mocked(createBooking)
     .mockReset()
@@ -150,6 +159,33 @@ describe('CreateBookingForm', () => {
 
     expect(await screen.findByRole('option', { name: 'Closed' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Group class' })).not.toBeInTheDocument();
+  });
+
+  it('says how many people can share the room, from Settings', async () => {
+    jest.mocked(getPublicStudioSettings).mockResolvedValue({
+      studioName: 'ACS',
+      recurringMaxDates: 12,
+      recurringMaxActive: 5,
+      sharedRoomMax: 6,
+      cancellationWindowHours: 24,
+    });
+    renderForm();
+
+    expect(
+      await screen.findByText('Up to 6 people can book the room at the same time.')
+    ).toBeInTheDocument();
+  });
+
+  it('leaves the sharing limit out when Settings could not be loaded', async () => {
+    jest.mocked(getPublicStudioSettings).mockRejectedValue(new Error('offline'));
+    renderForm();
+    await screen.findByRole('combobox', { name: 'Booking type' });
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('Other people can book the room at the same time.')
+      ).toBeInTheDocument()
+    );
   });
 
   describe('when an admin picks Closed', () => {

@@ -3,7 +3,18 @@ import { useBookingFormData } from '@/hooks/use-booking-form-data';
 import { getClassTypes, getDanceClass } from '@/lib/api/danceClass';
 import type { ClassType } from '@/lib/types/booking';
 
+import { getPublicStudioSettings } from '@/lib/api/settings';
+
 jest.mock('@/lib/api/danceClass', () => ({ getClassTypes: jest.fn(), getDanceClass: jest.fn() }));
+jest.mock('@/lib/api/settings', () => ({ getPublicStudioSettings: jest.fn() }));
+
+const publicSettings = (sharedRoomMax: number) => ({
+  studioName: 'ACS',
+  recurringMaxDates: 12,
+  recurringMaxActive: 5,
+  sharedRoomMax,
+  cancellationWindowHours: 24,
+});
 
 const danceClass = (classType: ClassType, pricePerHour: number) => ({
   classType,
@@ -15,6 +26,7 @@ const danceClass = (classType: ClassType, pricePerHour: number) => ({
 beforeEach(() => {
   jest.mocked(getClassTypes).mockReset().mockResolvedValue(['PRIVATE', 'PRACTICE']);
   jest.mocked(getDanceClass).mockReset().mockResolvedValue(danceClass('PRIVATE', 20));
+  jest.mocked(getPublicStudioSettings).mockReset().mockResolvedValue(publicSettings(3));
 });
 
 describe('useBookingFormData', () => {
@@ -87,5 +99,21 @@ describe('useBookingFormData', () => {
     await waitFor(() => expect(result.current.classTypes).not.toBeNull());
     expect(getDanceClass).toHaveBeenCalledWith('PRIVATE');
     expect(result.current.pricePerHour).toBeNull();
+  });
+
+  it('loads the most people who can share a room from Settings', async () => {
+    jest.mocked(getPublicStudioSettings).mockResolvedValue(publicSettings(5));
+    const { result } = renderHook(() => useBookingFormData(undefined));
+
+    expect(result.current.sharedRoomMax).toBeNull();
+    await waitFor(() => expect(result.current.sharedRoomMax).toBe(5));
+  });
+
+  it('has no sharing limit when Settings could not be loaded', async () => {
+    jest.mocked(getPublicStudioSettings).mockRejectedValue(new Error('offline'));
+    const { result } = renderHook(() => useBookingFormData(undefined));
+
+    await waitFor(() => expect(result.current.classTypes).not.toBeNull());
+    expect(result.current.sharedRoomMax).toBeNull();
   });
 });
