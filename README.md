@@ -44,6 +44,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Environment Variables
 
+`.env.example` lists every variable and marks which are `NEXT_PUBLIC_` (build-time and visible to anyone, so never secret) and which are server-only. The full table for both apps is in [CONFIG.md](https://github.com/BBGMoura/booking-system/blob/master/CONFIG.md).
+
 Copy `.env.dev` to `.env.local` and adjust the values if needed:
 
 ```bash
@@ -61,3 +63,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8080
 ```
 
 Restart the dev server after changing `.env.local`. The backend must allow `http://localhost:3000` as a CORS origin.
+
+## Deployment
+
+[`render.yaml`](render.yaml) is a Render Blueprint describing the UI service (`booking-ui`) in the dev workspace: build and start commands, auto-deploy on commit to `main`, and automatic PR previews. The backend has its own Blueprint in the booking-system repo. Changing `NEXT_PUBLIC_API_URL` needs a redeploy, because it's baked in at build time.

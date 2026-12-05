@@ -1,0 +1,19 @@
+# Render Blueprint for the UI in the Booking Portal Dev workspace.
+# Describes the service as it exists today. The backend has its own Blueprint in the
+# booking-system repo. Every variable is explained in booking-system's CONFIG.md.
+services:
+  - type: web
+    name: booking-ui
+    runtime: node
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: commit
+    previews:
+      generation: automatic
+    envVars:
+      # Baked into the JavaScript at build time and visible to anyone, so not a secret.
+      - key: NEXT_PUBLIC_API_URL
+        value: https://booking-system-backed.onrender.com
