@@ -172,7 +172,7 @@ describe('CreateBookingForm', () => {
     renderForm();
 
     expect(
-      await screen.findByText('Other users can book the room at the same time (up to 6).')
+      await screen.findByText('Up to 6 people can book the room at the same time.')
     ).toBeInTheDocument();
   });
 
@@ -183,7 +183,7 @@ describe('CreateBookingForm', () => {
 
     await waitFor(() =>
       expect(
-        screen.getByText('Other users can book the room at the same time.')
+        screen.getByText('Other people can book the room at the same time.')
       ).toBeInTheDocument()
     );
   });

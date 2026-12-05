@@ -257,9 +257,9 @@ export function CreateBookingForm({
                   <FieldDescription>
                     {noCharge
                       ? 'Closed takes the whole room.'
-                      : `Other users can book the room at the same time${
-                          sharedRoomMax === null ? '' : ` (up to ${sharedRoomMax})`
-                        }.`}
+                      : sharedRoomMax === null
+                        ? 'Other people can book the room at the same time.'
+                        : `Up to ${sharedRoomMax} people can book the room at the same time.`}
                   </FieldDescription>
                 </FieldContent>
                 <Switch
