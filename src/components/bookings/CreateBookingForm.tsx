@@ -107,7 +107,8 @@ export function CreateBookingForm({
     'classType',
     'isShareable',
   ]);
-  const { classTypes, classTypesFailed, pricePerHour, noCharge } = useBookingFormData(classType);
+  const { classTypes, classTypesFailed, pricePerHour, noCharge, sharedRoomMax } =
+    useBookingFormData(classType);
 
   // Closed takes the whole room, so it can't be shared.
   useEffect(() => {
@@ -256,7 +257,9 @@ export function CreateBookingForm({
                   <FieldDescription>
                     {noCharge
                       ? 'Closed takes the whole room.'
-                      : 'Other users can book the room at the same time (up to 3).'}
+                      : `Other users can book the room at the same time${
+                          sharedRoomMax === null ? '' : ` (up to ${sharedRoomMax})`
+                        }.`}
                   </FieldDescription>
                 </FieldContent>
                 <Switch

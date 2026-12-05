@@ -22,3 +22,16 @@ export interface StudioSettings {
 
 /** Matches backend StudioSettingsRequest. */
 export type StudioSettingsRequest = Omit<StudioSettings, 'updatedAt'>;
+
+/**
+ * The settings any signed-in user's UI needs, from `/settings/public`.
+ * Matches backend PublicStudioSettingsDTO.
+ */
+export type PublicStudioSettings = Pick<
+  StudioSettings,
+  | 'studioName'
+  | 'recurringMaxDates'
+  | 'recurringMaxActive'
+  | 'sharedRoomMax'
+  | 'cancellationWindowHours'
+>;
