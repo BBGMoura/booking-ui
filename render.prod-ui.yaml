@@ -1,0 +1,21 @@
+# Render Blueprint for the production UI. Connect it in the "Booking Portal Prod UI" workspace with
+# Blueprint Path = render.prod-ui.yaml. The dev UI is in render.yaml, connected in the dev workspace;
+# a resource must be managed by only one Blueprint. The backend Blueprints are in the
+# booking-system repo. Every variable is explained in booking-system's CONFIG.md.
+services:
+  - type: web
+    name: booking-ui-prod
+    runtime: node
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    plan: free
+    region: frankfurt
+    # Deployed by the "Promote to production" workflow calling the deploy hook for a chosen commit.
+    autoDeployTrigger: 'off'
+    domains:
+      - booking.acsdance.uk
+    envVars:
+      # Baked into the JavaScript at build time and visible to anyone, so not a secret.
+      - key: NEXT_PUBLIC_API_URL
+        value: https://api.acsdance.uk

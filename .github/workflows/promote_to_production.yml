@@ -1,0 +1,44 @@
+name: Promote to production
+
+# Deploys a commit that is already running on dev. The production UI is built by Render.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full commit SHA to deploy. Leave empty for the latest commit on main (what dev is running). To roll back, enter an older SHA.
+        required: false
+        type: string
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    # The `production` environment requires Bruna's approval before this job starts.
+    environment: production
+
+    steps:
+      - name: Work out which commit to promote
+        id: target
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha="${INPUT_SHA}"
+          if [ -z "$sha" ]; then
+            sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
+          fi
+          if ! echo "$sha" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "Could not work out a full 40-character commit SHA (got '${sha}')." >&2
+            exit 1
+          fi
+          # Fails if the commit isn't in this repo.
+          gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}" --jq .sha > /dev/null
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "Promoting ${sha}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy to production
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_UI_PROD }}
+          SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          curl --fail --silent --show-error --request POST "${RENDER_DEPLOY_HOOK}&ref=${SHA}"
