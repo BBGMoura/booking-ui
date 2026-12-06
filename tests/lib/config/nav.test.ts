@@ -26,12 +26,19 @@ describe('nav config', () => {
   });
 
   describe('adminNavItems', () => {
-    it('includes Users and Room Rates', () => {
+    it('includes Users and Floor Fees', () => {
       const urls = adminNavItems.map((item) => item.url);
 
       expect(urls).toContain('/admin/users');
       expect(urls).not.toContain('/admin/rooms');
-      expect(urls).toContain('/admin/rates');
+      expect(urls).toContain('/admin/floor-fees');
+    });
+
+    it('names the floor fees item Floor Fees', () => {
+      expect(adminNavItems.find((item) => item.url === '/admin/floor-fees')?.title).toBe(
+        'Floor Fees'
+      );
+      expect(adminNavItems.map((item) => item.title).join()).not.toMatch(/rate/i);
     });
 
     it('every item has a title, url and icon', () => {

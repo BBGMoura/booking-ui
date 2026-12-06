@@ -81,8 +81,8 @@ describe('getRedirectPath', () => {
       expect(getRedirectPath('/admin/users', USER_TOKEN)).toBe('/dashboard');
     });
 
-    it('redirects /admin/rates to /dashboard', () => {
-      expect(getRedirectPath('/admin/rates', USER_TOKEN)).toBe('/dashboard');
+    it('redirects /admin/floor-fees to /dashboard', () => {
+      expect(getRedirectPath('/admin/floor-fees', USER_TOKEN)).toBe('/dashboard');
     });
   });
 
@@ -107,8 +107,8 @@ describe('getRedirectPath', () => {
       expect(getRedirectPath('/admin/users', ADMIN_TOKEN)).toBeNull();
     });
 
-    it('allows /admin/rates through', () => {
-      expect(getRedirectPath('/admin/rates', ADMIN_TOKEN)).toBeNull();
+    it('allows /admin/floor-fees through', () => {
+      expect(getRedirectPath('/admin/floor-fees', ADMIN_TOKEN)).toBeNull();
     });
   });
 
