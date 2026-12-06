@@ -153,6 +153,7 @@ export function CreateBookingForm({
     start,
     end,
     isShareable,
+    sharedRoomMax,
     schedule,
     choiceKey,
   });

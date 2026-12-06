@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { useBookingAvailability } from '@/hooks/use-booking-availability';
 import type { BookingView } from '@/lib/types/booking';
-import { NOT_FREE_MESSAGE, SHAREABLE_FULL_MESSAGE } from '@/lib/utils/bookingMessages';
+import { NOT_FREE_MESSAGE, shareableFullMessage } from '@/lib/utils/bookingMessages';
 
 // 2026-11-18, 10:00–11:30 local time.
 const options = {
@@ -10,6 +10,7 @@ const options = {
   start: 10 * 60,
   end: 11 * 60 + 30,
   isShareable: false,
+  sharedRoomMax: 3 as number | null,
   schedule: [] as BookingView[] | null,
   choiceKey: 'a',
 };
@@ -62,13 +63,27 @@ describe('useBookingAvailability', () => {
     expect(result.current.notice).toMatchObject({ message: /Turn on Shared room/ });
   });
 
+  it('warns with the limit from Settings when a shared room is full', () => {
+    const full = [booked(10, 11, true), booked(10, 11, true)];
+    const { result, rerender } = renderHook((props) => useBookingAvailability(props), {
+      initialProps: { ...options, isShareable: true, schedule: full, sharedRoomMax: 2 },
+    });
+    expect(result.current.notice).toEqual({
+      tone: 'warning',
+      message: 'This time already has 2 shared room bookings. Choose another time.',
+    });
+
+    rerender({ ...options, isShareable: true, schedule: full, sharedRoomMax: 5 });
+    expect(result.current.notice).toEqual({ tone: 'free', room: 'ASTAIRE' });
+  });
+
   it('shows a refused booking as an error until the choices change', () => {
     const { result, rerender } = renderHook((props) => useBookingAvailability(props), {
       initialProps: options,
     });
 
     act(() => result.current.reject('BOOKING_SHAREABLE_LIMIT'));
-    expect(result.current.notice).toEqual({ tone: 'error', message: SHAREABLE_FULL_MESSAGE });
+    expect(result.current.notice).toEqual({ tone: 'error', message: shareableFullMessage(3) });
 
     rerender({ ...options, choiceKey: 'b' });
     expect(result.current.notice).toEqual({ tone: 'free', room: 'ASTAIRE' });

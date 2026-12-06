@@ -1,5 +1,5 @@
 import type { BookingView } from '@/lib/types/booking';
-import { findConflict } from '@/lib/utils/bookingConflicts';
+import { findConflict as find } from '@/lib/utils/bookingConflicts';
 
 // 2026-11-18, hours and minutes in local time.
 const at = (hours: number, minutes = 0) => new Date(2026, 10, 18, hours, minutes);
@@ -17,6 +17,13 @@ function booking(from: Date, to: Date, shareable = false, status = 'BOOKED'): Bo
 }
 
 const request = (start: Date, end: Date, isShareable = false) => ({ start, end, isShareable });
+
+/** With the default limit of 3 shared room bookings unless `sharedRoomMax` is given. */
+const findConflict = (
+  schedule: BookingView[],
+  req: ReturnType<typeof request>,
+  sharedRoomMax: number | null = 3
+) => find(schedule, req, sharedRoomMax);
 
 describe('findConflict', () => {
   it('finds nothing in an empty room', () => {
@@ -56,6 +63,24 @@ describe('findConflict', () => {
       'BOOKING_SHAREABLE_LIMIT'
     );
     expect(findConflict(schedule, request(at(10, 5), at(11), true))).toBeNull();
+  });
+
+  it('uses the limit from Settings', () => {
+    const schedule = [
+      booking(at(10), at(11), true),
+      booking(at(10), at(11), true),
+      booking(at(10), at(11), true),
+    ];
+    expect(findConflict(schedule, request(at(10), at(11), true), 5)).toBeNull();
+    expect(findConflict(schedule, request(at(10), at(11), true), 2)?.code).toBe(
+      'BOOKING_SHAREABLE_LIMIT'
+    );
+  });
+
+  it('leaves the shared room limit to the backend while it is unknown', () => {
+    const schedule = [booking(at(10), at(11), true), booking(at(10), at(11), true)];
+    expect(findConflict(schedule, request(at(10), at(11), true), null)).toBeNull();
+    expect(findConflict(schedule, request(at(10), at(11)), null)?.code).toBe('BOOKING_CONFLICT');
   });
 
   it('reads the schedule summary shape and ignores cancelled bookings', () => {

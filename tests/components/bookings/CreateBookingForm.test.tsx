@@ -6,7 +6,7 @@ import type { BookingDraft } from '@/lib/utils/bookingForm';
 import {
   HIGH_DEMAND_MESSAGE,
   NOT_FREE_MESSAGE,
-  SHAREABLE_FULL_MESSAGE,
+  shareableFullMessage,
 } from '@/lib/utils/bookingMessages';
 import { createBooking } from '@/lib/api/booking';
 import type { BookingView } from '@/lib/types/booking';
@@ -316,7 +316,7 @@ describe('CreateBookingForm', () => {
 
   it.each([
     ['BOOKING_CONFLICT', NOT_FREE_MESSAGE],
-    ['BOOKING_SHAREABLE_LIMIT', SHAREABLE_FULL_MESSAGE],
+    ['BOOKING_SHAREABLE_LIMIT', shareableFullMessage(3)],
   ])('shows a 400 %s by the button and asks for the room to be reloaded', async (code, message) => {
     jest.mocked(createBooking).mockRejectedValue(backendError(400, code));
     const { onConflict, onBooked } = renderForm();

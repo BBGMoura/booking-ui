@@ -5,7 +5,7 @@ import { findConflict } from '@/lib/utils/bookingConflicts';
 import {
   conflictMessage,
   NOT_FREE_MESSAGE,
-  SHAREABLE_FULL_MESSAGE,
+  shareableFullMessage,
 } from '@/lib/utils/bookingMessages';
 import { atMinutes } from '@/lib/utils/bookingTime';
 
@@ -16,6 +16,8 @@ interface BookingAvailabilityOptions {
   start: number | null;
   end: number | null;
   isShareable: boolean;
+  /** The most shared room bookings at once, from Settings; null while unknown. */
+  sharedRoomMax: number | null;
   /** The room's bookings around the day, or null while they're loading. */
   schedule: BookingView[] | null;
   /** Changes whenever any choice does, so a refusal only shows for its own choices. */
@@ -37,6 +39,7 @@ export function useBookingAvailability({
   start,
   end,
   isShareable,
+  sharedRoomMax,
   schedule,
   choiceKey,
 }: BookingAvailabilityOptions) {
@@ -47,13 +50,17 @@ export function useBookingAvailability({
   const hasTime = !!date && start != null && end != null && end > start;
   const localConflict =
     schedule && room && hasTime
-      ? findConflict(schedule, {
-          start: atMinutes(date, start),
-          end: atMinutes(date, end),
-          isShareable,
-        })
+      ? findConflict(
+          schedule,
+          {
+            start: atMinutes(date, start),
+            end: atMinutes(date, end),
+            isShareable,
+          },
+          sharedRoomMax
+        )
       : null;
-  const clash = localConflict && conflictMessage(localConflict, isShareable);
+  const clash = localConflict && conflictMessage(localConflict, isShareable, sharedRoomMax);
   const rejected = rejection?.key === choiceKey ? rejection.message : null;
   const notice: Notice = rejected
     ? // The reloaded schedule says what's in the way, when it shows the clash.
@@ -68,9 +75,10 @@ export function useBookingAvailability({
     (code: string) =>
       setRejection({
         key: choiceKey,
-        message: code === 'BOOKING_CONFLICT' ? NOT_FREE_MESSAGE : SHAREABLE_FULL_MESSAGE,
+        message:
+          code === 'BOOKING_CONFLICT' ? NOT_FREE_MESSAGE : shareableFullMessage(sharedRoomMax),
       }),
-    [choiceKey]
+    [choiceKey, sharedRoomMax]
   );
 
   return { notice, reject };
