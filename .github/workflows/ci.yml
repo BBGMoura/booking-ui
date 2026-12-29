@@ -19,3 +19,13 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  # Waits for Bruna's approval in the `production` environment, then deploys this run's commit.
+  production:
+    name: Deploy to production
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/promote_to_production.yml
+    with:
+      sha: ${{ github.sha }}
+    secrets: inherit
