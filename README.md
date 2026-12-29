@@ -67,7 +67,7 @@ Restart the dev server after changing `.env.local`. The backend must allow `http
 ## Deployment
 
 - **Dev:** [`render.yaml`](render.yaml) is a Render Blueprint describing the UI service (`booking-ui`) in the dev workspace: build and start commands, auto-deploy on commit to `main`, and automatic PR previews. Merging to `main` deploys to dev.
-- **Production:** auto-deploy is off. Run the **Promote to production** workflow (Actions tab). It deploys the latest commit on `main` (what dev is running), or the SHA you enter, after approval in the `production` GitHub environment. It calls `RENDER_DEPLOY_HOOK_UI_PROD` for that commit. To roll back, run it with an older SHA.
+- **Production:** auto-deploy is off. After each merge, the **CI** run waits at **Deploy to production**. Approve it (**Review deployments**) to deploy that commit through `RENDER_DEPLOY_HOOK_UI_PROD`. To roll back, run the **Promote to production** workflow with an older SHA.
 - **Blueprints:** [`render.prod-ui.yaml`](render.prod-ui.yaml) describes the production UI (`portal.acsdance.uk`). Connect it in the Booking Portal Prod UI workspace using the Blueprint Path field. A resource can be managed by only one Blueprint, so `render.yaml` stays connected in the dev workspace only. The backend Blueprints are in the booking-system repo.
 
 Changing `NEXT_PUBLIC_API_URL` needs a redeploy, because it's baked in at build time. For secrets, rollback and what to check after a deploy, see [RUNBOOK.md](https://github.com/BBGMoura/booking-system/blob/master/RUNBOOK.md) in booking-system.
