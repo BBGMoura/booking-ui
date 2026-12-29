@@ -14,7 +14,7 @@ services:
     # Deployed by the "Promote to production" workflow calling the deploy hook for a chosen commit.
     autoDeployTrigger: 'off'
     domains:
-      - booking.acsdance.uk
+      - portal.acsdance.uk
     envVars:
       # Baked into the JavaScript at build time and visible to anyone, so not a secret.
       - key: NEXT_PUBLIC_API_URL
