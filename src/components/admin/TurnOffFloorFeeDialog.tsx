@@ -24,7 +24,7 @@ interface TurnOffFloorFeeDialogProps {
   onTurnedOff: () => void;
 }
 
-/** Confirms turning off a room fee, which stops the booking type being booked. */
+/** Confirms turning off a floor fee, which stops the booking type being booked. */
 export function TurnOffFloorFeeDialog({
   row,
   open,

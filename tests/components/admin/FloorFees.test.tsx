@@ -49,7 +49,7 @@ describe('FloorFeesList', () => {
     expect(screen.getAllByRole('button', { name: /^Turn off/ })).toHaveLength(1);
   });
 
-  it('lists only room-hire booking types, with a line explaining why', async () => {
+  it('lists only room-hire booking types', async () => {
     mockGet.mockResolvedValue([
       practice,
       { classType: 'GROUP', active: true, pricePerHour: 0, role: 'ROLE_USER' },
@@ -63,11 +63,7 @@ describe('FloorFeesList', () => {
     ]);
     expect(screen.queryByRole('listitem', { name: 'Group class' })).not.toBeInTheDocument();
     expect(screen.queryByRole('listitem', { name: 'Closed' })).not.toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Group classes and Closed blocks aren't room hire, so they don't have a floor fee."
-      )
-    ).toBeInTheDocument();
+    expect(screen.getByText('Price per hour to hire a room')).toBeInTheDocument();
   });
 
   it('shows an error with retry', async () => {

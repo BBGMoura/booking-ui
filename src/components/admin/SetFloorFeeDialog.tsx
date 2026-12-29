@@ -33,7 +33,7 @@ interface SetFloorFeeDialogProps {
   onSaved: () => void;
 }
 
-/** Sets the room fee for one booking type. The parent mounts it fresh for each row. */
+/** Sets the floor fee for one booking type. The parent mounts it fresh for each row. */
 export function SetFloorFeeDialog({ row, open, onOpenChange, onSaved }: SetFloorFeeDialogProps) {
   const [price, setPrice] = useState(row.fee ? row.fee.pricePerHour.toFixed(2) : '');
   const [adminOnly, setAdminOnly] = useState(row.fee?.role === USER_ROLES.ADMIN);

@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 
 type Action = { kind: 'set' | 'turnOff'; row: FloorFeeRow; id: number };
 
-/** Admin › Floor Fees: the price and Admin only setting for every booking type. */
+/** Admin › Floor Fees: the price and Admin only setting for every room-hire booking type. */
 export function FloorFeesList() {
   const { rows, error, reload } = useFloorFees();
   // Kept after the dialog closes so it doesn't vanish mid-animation; `id` gives each open fresh form state.
@@ -40,7 +40,7 @@ export function FloorFeesList() {
       <div
         className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 pt-7 sm:grid-cols-2 lg:grid-cols-3"
         aria-busy="true"
-        aria-label="Loading room fees"
+        aria-label="Loading floor fees"
       >
         {[0, 1, 2].map((i) => (
           <Skeleton key={i} className="h-40 rounded-2xl" />
@@ -51,12 +51,7 @@ export function FloorFeesList() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-2">
-      <h2 className="text-muted-foreground text-sm font-medium">
-        Price per hour to hire a room, by booking type
-      </h2>
-      <p className="text-muted-foreground text-sm">
-        Group classes and Closed blocks aren&apos;t room hire, so they don&apos;t have a floor fee.
-      </p>
+      <h2 className="text-muted-foreground text-sm font-medium">Price per hour to hire a room</h2>
       <ul
         aria-label="Floor Fees"
         className="bg-card divide-y overflow-hidden rounded-2xl border shadow-xs"

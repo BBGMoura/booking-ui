@@ -48,7 +48,6 @@ Invoices (`/invoices`), Profile (`/profile`), Admin › Users (`/admin/users`), 
 (`/admin/floor-fees`), Admin › Recurring bookings (`/admin/recurring`), Admin › Timetables
 (`/admin/timetables`), Admin › Invoices (`/admin/invoices`), Admin › Settings (`/admin/settings`).
 Not built yet: Invoices, Admin › Recurring bookings, Admin › Timetables, Admin › Invoices and
-Admin › Settings. Admin › Floor fees is still Admin › Room rates at `/admin/rates` until it's
-renamed.
+Admin › Settings.
 
 Don't call users teachers. Anyone the studio invites can book.
