@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: 'Booking Portal',
-  description: 'Created by bmoura',
+  description: 'Book rooms at ACS Dance Studio.',
 };
 
 export default function RootLayout({
