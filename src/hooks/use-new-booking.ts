@@ -5,6 +5,7 @@ import type { DateSpan } from '@/components/bookings/BookingsCalendar';
 import type { BookingDraft, BookingPreview } from '@/lib/utils/bookingForm';
 import type { DateRange } from '@/hooks/use-calendar-events';
 import type { BookingView, Room } from '@/lib/types/booking';
+import { isOverSharedOnly } from '@/lib/utils/bookingConflicts';
 import { atMinutes } from '@/lib/utils/bookingTime';
 import {
   type BookingEventProps,
@@ -116,6 +117,17 @@ export function useNewBooking({
     if (draft && preview) setDraft(draftFromPreview(preview));
   }
 
+  // A booking over shared room bookings can only be made as a shared room, so
+  // picking such a range turns it on. Any other range leaves the user's choice.
+  const draftFor = (draftRoom: Room | undefined, { start, end }: DateSpan): BookingDraft => ({
+    room: draftRoom,
+    start,
+    end,
+    ...(draftRoom &&
+      schedules &&
+      isOverSharedOnly(schedules[draftRoom], { start, end }) && { isShareable: true }),
+  });
+
   const open = (next: BookingDraft) => {
     if (!draft) {
       viewBeforeBooking.current = controller.view?.type ?? null;
@@ -193,12 +205,11 @@ export function useNewBooking({
     handleConflict,
     handlePreviewChange,
     /** A range picked on the calendar: opens the form, or moves its time if open. */
-    select: (span: DateSpan) =>
-      open({ room: preview?.room ?? room ?? undefined, start: span.start, end: span.end }),
+    select: (span: DateSpan) => open(draftFor(preview?.room ?? room ?? undefined, span)),
     /** The placeholder was dragged or resized. */
     movePreview: (event: { id: string; start: Date | null; end: Date | null }) => {
       if (event.id !== PREVIEW_EVENT_ID || !event.start || !event.end) return;
-      setDraft({ room: preview?.room, start: event.start, end: event.end });
+      setDraft(draftFor(preview?.room, { start: event.start, end: event.end }));
     },
     /** A room filter was clicked while the form is open: it books that room. */
     chooseRoom: (next: Room) => setDraft({ room: next }),

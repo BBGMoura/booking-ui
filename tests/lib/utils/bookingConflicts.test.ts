@@ -1,5 +1,9 @@
 import type { BookingView } from '@/lib/types/booking';
-import { findConflict as find } from '@/lib/utils/bookingConflicts';
+import {
+  findConflict as find,
+  hasSpaceToShare,
+  isOverSharedOnly,
+} from '@/lib/utils/bookingConflicts';
 
 // 2026-11-18, hours and minutes in local time.
 const at = (hours: number, minutes = 0) => new Date(2026, 10, 18, hours, minutes);
@@ -104,5 +108,40 @@ describe('findConflict', () => {
       earlier,
       later,
     ]);
+  });
+});
+
+describe('hasSpaceToShare', () => {
+  const shared = booking(at(10), at(11), true);
+  const early = at(8);
+
+  it('has space until the limit is reached', () => {
+    expect(hasSpaceToShare([shared, shared], shared, 3, early)).toBe(true);
+    expect(hasSpaceToShare([shared, shared, shared], shared, 3, early)).toBe(false);
+  });
+
+  it('has space when only part of the booking is full', () => {
+    const half = booking(at(10), at(10, 30), true);
+    expect(hasSpaceToShare([shared, half, half], shared, 3, early)).toBe(true);
+  });
+
+  it('leaves the limit out while it is unknown', () => {
+    expect(hasSpaceToShare([shared, shared, shared], shared, null, early)).toBe(true);
+  });
+
+  it('has none once too little of the booking is left', () => {
+    expect(hasSpaceToShare([shared], shared, 3, at(10, 45))).toBe(true);
+    expect(hasSpaceToShare([shared], shared, 3, at(10, 46))).toBe(false);
+  });
+});
+
+describe('isOverSharedOnly', () => {
+  const range = { start: at(10), end: at(11) };
+  const shared = booking(at(10), at(11), true);
+
+  it('is true only over shared room bookings', () => {
+    expect(isOverSharedOnly([shared], range)).toBe(true);
+    expect(isOverSharedOnly([], range)).toBe(false);
+    expect(isOverSharedOnly([shared, booking(at(10, 30), at(11))], range)).toBe(false);
   });
 });

@@ -1,4 +1,9 @@
-import { buildCalendarEvents, type BookingEventProps } from '@/lib/utils/calendarEvents';
+import {
+  buildCalendarEvents,
+  OPEN_EVENT_CLASS,
+  TAKEN_EVENT_CLASS,
+  type BookingEventProps,
+} from '@/lib/utils/calendarEvents';
 import type { BookingView } from '@/lib/types/booking';
 import type { EventInput } from '@fullcalendar/react';
 
@@ -20,6 +25,49 @@ const teacher = { showBooker: false };
 const admin = { showBooker: true };
 
 const props = (e: EventInput) => e.extendedProps as BookingEventProps;
+
+describe('buildCalendarEvents colours', () => {
+  const look = (e: EventInput) => [e.id, e.color, e.className];
+  const MINE = 'var(--booking-mine)';
+  const OTHERS = 'var(--booking-others)';
+
+  it('colours by whose booking it is, and fades what can still be booked over', () => {
+    const schedule = [
+      booking('a', 'ASTAIRE'),
+      booking('x', 'ASTAIRE'),
+      booking('s', 'ASTAIRE', { shareable: true }),
+    ];
+    const mine = [booking('a', 'ASTAIRE'), booking('b', 'FOSSE')];
+    const events = buildCalendarEvents('ASTAIRE', true, schedule, mine, teacher);
+    expect(events.map(look)).toEqual([
+      ['a', MINE, TAKEN_EVENT_CLASS],
+      ['x', OTHERS, TAKEN_EVENT_CLASS],
+      ['s', OTHERS, OPEN_EVENT_CLASS],
+      ['busy-b', MINE, OPEN_EVENT_CLASS],
+    ]);
+  });
+
+  it('keeps my own shared room booking solid', () => {
+    const own = booking('a', 'ASTAIRE', { shareable: true });
+    const [event] = buildCalendarEvents('ASTAIRE', false, [own], [own], teacher);
+    expect(look(event)).toEqual(['a', MINE, TAKEN_EVENT_CLASS]);
+  });
+
+  it('shows a shared room booking with no space left as taken', () => {
+    const shared = booking('s', 'ASTAIRE', { shareable: true });
+    const [event] = buildCalendarEvents('ASTAIRE', false, [shared], [], {
+      ...teacher,
+      hasSpace: () => false,
+    });
+    expect(look(event)).toEqual(['s', OTHERS, TAKEN_EVENT_CLASS]);
+  });
+
+  it('never makes a studio booking look available', () => {
+    const closed = booking('c', 'ASTAIRE', { forStudio: true, shareable: true });
+    const [event] = buildCalendarEvents('ASTAIRE', false, [closed], [], teacher);
+    expect(look(event)).toEqual(['c', OTHERS, TAKEN_EVENT_CLASS]);
+  });
+});
 
 describe('buildCalendarEvents', () => {
   it('with no room shows only my bookings across rooms, headed by room', () => {

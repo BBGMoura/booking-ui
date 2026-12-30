@@ -1,5 +1,9 @@
 import type { BookingView } from '@/lib/types/booking';
-import { BOOKING_INTERVAL_MINUTES } from '@/lib/utils/bookingTime';
+import {
+  BOOKING_INTERVAL_MINUTES,
+  isBookableRange,
+  MIN_BOOKING_MINUTES,
+} from '@/lib/utils/bookingTime';
 import { endOf, startOf, type BookingWithEitherDates } from '@/lib/utils/calendarEvents';
 
 export interface BookingConflict {
@@ -62,4 +66,37 @@ export function findConflict(
     }
   }
   return null;
+}
+
+/**
+ * Whether a shared room booking could still be made during `booking`: at least
+ * one stretch as long as the shortest booking hasn't started and has space.
+ */
+export function hasSpaceToShare(
+  schedule: BookingView[],
+  booking: BookingView,
+  sharedRoomMax: number | null,
+  now = new Date()
+): boolean {
+  const { start, end } = rangeOf(booking);
+  const step = BOOKING_INTERVAL_MINUTES * 60_000;
+  const length = MIN_BOOKING_MINUTES * 60_000;
+  for (let t = start.getTime(); t + length <= end.getTime(); t += step) {
+    const slot = { start: new Date(t), end: new Date(t + length) };
+    if (
+      isBookableRange(slot, now) &&
+      !findConflict(schedule, { ...slot, isShareable: true }, sharedRoomMax)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Whether a range is over shared room bookings only, so it must be shared too. */
+export function isOverSharedOnly(schedule: BookingView[], range: Range): boolean {
+  return (
+    findConflict(schedule, { ...range, isShareable: false }, null) !== null &&
+    findConflict(schedule, { ...range, isShareable: true }, null) === null
+  );
 }

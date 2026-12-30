@@ -14,6 +14,7 @@ import { useCalendarView } from '@/hooks/use-calendar-view';
 import { useFixedHeightLayout } from '@/hooks/use-fixed-height-layout';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useNewBooking } from '@/hooks/use-new-booking';
+import { useSharedRoomMax } from '@/hooks/use-shared-room-max';
 import { useAuth } from '@/lib/context/AuthContext';
 import { USER_ROLES } from '@/lib/types/auth';
 
@@ -27,6 +28,7 @@ export default function CalendarPage() {
   const sidePanel = useMediaQuery(SIDE_PANEL_QUERY);
   const fixedHeight = useFixedHeightLayout();
   const { user, hasRole } = useAuth();
+  const sharedRoomMax = useSharedRoomMax();
   const [range, setRange] = useState<DateRange | null>(null);
   const { events, schedules, loading, error, refresh, removeBooking } = useCalendarEvents(
     room,
@@ -35,6 +37,7 @@ export default function CalendarPage() {
     {
       showBooker: hasRole(USER_ROLES.ADMIN),
       viewerName: [user?.firstName, user?.lastName].filter(Boolean).join(' '),
+      sharedRoomMax,
     }
   );
   const bookingDetails = useBookingDetails();

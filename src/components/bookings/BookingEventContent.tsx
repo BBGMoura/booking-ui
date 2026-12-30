@@ -36,7 +36,10 @@ export function BookingEventContent(info: EventDisplayInfo) {
 
   if (compact) {
     return (
-      <div className="flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap">
+      <div
+        data-event-id={info.event.id}
+        className="flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap"
+      >
         {time}
         <span className="truncate font-semibold">{heading}</span>
         {yours}
@@ -45,7 +48,10 @@ export function BookingEventContent(info: EventDisplayInfo) {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col flex-wrap content-start gap-x-4 overflow-hidden leading-3.5 [&>*]:w-full">
+    <div
+      data-event-id={info.event.id}
+      className="flex h-full min-h-0 flex-col flex-wrap content-start gap-x-4 overflow-hidden leading-3.5 [&>*]:w-full"
+    >
       {time}
       <span className="truncate font-semibold">{heading}</span>
       {detail && <span className="truncate">{detail}</span>}
