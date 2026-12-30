@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
+import { AuthCard } from '@/components/auth/AuthCard';
 import {
-  Card,
   CardContent,
   CardDescription,
   CardFooter,
@@ -101,7 +101,7 @@ export default function ResetPasswordForm({
 
   if (linkInvalid) {
     return (
-      <Card className="w-full max-w-md">
+      <AuthCard>
         <CardHeader className="flex flex-col items-center pt-8 text-center">
           <KeyRoundIcon className="text-destructive mb-4 h-14 w-14" />
           <CardTitle>Invalid reset link</CardTitle>
@@ -112,13 +112,13 @@ export default function ResetPasswordForm({
             <Link href="/forgot-password">Request new link</Link>
           </Button>
         </CardFooter>
-      </Card>
+      </AuthCard>
     );
   }
 
   if (submitted) {
     return (
-      <Card className="w-full max-w-md">
+      <AuthCard>
         <CardHeader className="flex flex-col items-center pt-8 text-center">
           <CheckCircle2Icon className="mb-4 h-14 w-14 text-green-500" />
           <CardTitle>Password updated</CardTitle>
@@ -129,12 +129,12 @@ export default function ResetPasswordForm({
             <Link href="/login">Sign in</Link>
           </Button>
         </CardFooter>
-      </Card>
+      </AuthCard>
     );
   }
 
   return (
-    <Card className="w-full max-w-md">
+    <AuthCard>
       <CardHeader className="flex flex-col items-center pt-8 text-center">
         {/* TODO: replace with real logo */}
         <img
@@ -237,6 +237,6 @@ export default function ResetPasswordForm({
           <Link href="/login">Back to sign in</Link>
         </Button>
       </CardFooter>
-    </Card>
+    </AuthCard>
   );
 }
