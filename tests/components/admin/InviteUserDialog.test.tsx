@@ -67,6 +67,13 @@ describe('InviteUserDialog', () => {
     expect(onInvited).toHaveBeenCalled();
   });
 
+  it('describes Admin as managing floor fees', () => {
+    setup();
+    expect(
+      screen.getByText("Can manage users, floor fees and everyone's bookings.")
+    ).toBeInTheDocument();
+  });
+
   it('invites as Admin when Admin is chosen', async () => {
     mockInvite.mockResolvedValue();
     const { user } = setup();

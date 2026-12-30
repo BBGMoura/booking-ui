@@ -48,7 +48,7 @@ describe('NavMain', () => {
   });
 
   describe('admin nav items', () => {
-    it('renders Users, Room Rates and Settings when isAdmin is true', () => {
+    it('renders Users, Floor Fees and Settings when isAdmin is true', () => {
       render(<NavMain isAdmin={true} />);
 
       expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute(
@@ -56,7 +56,7 @@ describe('NavMain', () => {
         '/admin/settings'
       );
       expect(screen.getByText('Users')).toBeInTheDocument();
-      expect(screen.getByText('Room Rates')).toBeInTheDocument();
+      expect(screen.getByText('Floor Fees')).toBeInTheDocument();
     });
 
     it('renders the Manage group label when isAdmin is true', () => {
@@ -70,7 +70,7 @@ describe('NavMain', () => {
 
       expect(screen.queryByText('Users')).not.toBeInTheDocument();
       expect(screen.queryByText('Rooms')).not.toBeInTheDocument();
-      expect(screen.queryByText('Room Rates')).not.toBeInTheDocument();
+      expect(screen.queryByText('Floor Fees')).not.toBeInTheDocument();
       expect(screen.queryByText('Settings')).not.toBeInTheDocument();
     });
 
