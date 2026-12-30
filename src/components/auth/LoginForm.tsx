@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AuthCard } from '@/components/auth/AuthCard';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldLabel, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -93,10 +94,7 @@ export default function LoginForm() {
   }
 
   return (
-    <Card
-      data-mobile-fill
-      className="w-full max-w-md max-md:max-w-none max-md:rounded-none max-md:border-x-0 max-md:shadow-none"
-    >
+    <AuthCard>
       <CardHeader className="flex flex-col items-center pt-8 text-center">
         {/* TODO Update with logo in future ticket */}
         <img
@@ -206,6 +204,6 @@ export default function LoginForm() {
           </p>
         </form>
       </CardContent>
-    </Card>
+    </AuthCard>
   );
 }

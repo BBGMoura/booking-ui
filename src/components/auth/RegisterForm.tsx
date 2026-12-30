@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AuthCard } from '@/components/auth/AuthCard';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Stepper from '@/components/ui/Stepper';
 import RegisterEmailForm from '@/components/auth/RegisterEmailForm';
 import RegisterDetailsForm from '@/components/auth/RegisterDetailsForm';
@@ -28,7 +29,7 @@ export default function RegisterForm() {
   }
 
   return (
-    <Card className="w-full max-w-md">
+    <AuthCard>
       <CardHeader className="flex flex-col items-center pt-8 text-center">
         {/* TODO: Replace with real logo before production */}
         <img
@@ -47,6 +48,6 @@ export default function RegisterForm() {
 
         {currentStep === 2 && <RegisterDetailsForm email={invitedEmail} />}
       </CardContent>
-    </Card>
+    </AuthCard>
   );
 }
