@@ -22,6 +22,16 @@ const rangeOf = (b: BookingView): Range => ({
 const overlaps = (a: Range, b: Range) => a.start < b.end && a.end > b.start;
 
 /**
+ * Whether the room has a booking at that time that can't be shared, so a new
+ * booking there can't be a shared room booking either.
+ */
+export function hasUnshareableBooking(schedule: BookingView[], booking: Range): boolean {
+  return schedule.some(
+    (b) => b.status !== 'CANCELLED' && !b.shareable && overlaps(rangeOf(b), booking)
+  );
+}
+
+/**
  * Checks a new booking against the room's existing ones with the backend's
  * rules (`NonShareableConflictValidator`, then `ShareabilityLimitValidator`),
  * so a clash shows while the user is still choosing the time. The backend
