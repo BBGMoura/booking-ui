@@ -146,6 +146,18 @@ describe('useNewBooking', () => {
     expect(result.current.draft).toEqual({ room: 'FOSSE', start, end });
   });
 
+  it('makes the booking a shared room when it’s picked over a shared room booking', () => {
+    const { result, schedules } = setup();
+    const start = new Date(2026, 10, 19, 9);
+    const end = new Date(2026, 10, 19, 10);
+    schedules.FOSSE = [
+      { shareable: true, dateFrom: start.toISOString(), dateTo: end.toISOString() },
+    ] as BookingView[];
+
+    act(() => result.current.select({ start, end }));
+    expect(result.current.draft).toEqual({ room: 'FOSSE', start, end, isShareable: true });
+  });
+
   it('hands the form the calendar’s bookings for its room, once its day is loaded', () => {
     const { result, schedules } = setup();
     act(() => result.current.openNew());

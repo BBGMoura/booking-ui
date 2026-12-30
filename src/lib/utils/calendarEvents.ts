@@ -16,21 +16,24 @@ export const CLASS_TYPE_LABELS: Record<ClassType, string> = {
   OTHER: 'Other',
 };
 
-// Booking colours are their own theme tokens, so each means the same in light
-// and dark mode (the chart colours change hue between modes).
+// Colour says whose a booking is: the user's own, or anyone else's. They are
+// their own theme tokens because the chart colours change hue between light
+// and dark mode.
 export const MINE_COLOR = 'var(--booking-mine)';
 const OTHERS_COLOR = 'var(--booking-others)';
-const SHARED_COLOR = 'var(--booking-shared)';
-const BUSY_ELSEWHERE_COLOR = 'var(--booking-busy-elsewhere)';
 
-// Someone else's shared room booking: a pale green fill inside a dashed outline
-// reads as "you can still book here". Important, as the registry's tile
-// classes set their own border and background.
-export const SHARED_EVENT_CLASS =
-  'border-dashed! border-[color-mix(in_oklab,var(--fc-event-color)_60%,var(--foreground))]! bg-[color-mix(in_oklab,var(--fc-event-color)_12%,var(--background))]!';
+/** Marks the tiles BookingsCalendar lets the user drag a new booking over (its classes name it too). */
+export const OPEN_EVENT_MARKER = 'booking-open';
 
-/** Studio bookings are never shared, so they never look available. */
-const looksAvailable = (b: BookingView) => b.shareable && !b.forStudio;
+// Solid or faded says whether the room is taken. Faded tiles let the grid
+// lines through, so they read as space that can still be booked. Important, as
+// the registry's tile classes set their own background and weight.
+export const OPEN_EVENT_CLASS =
+  'booking-open bg-[color-mix(in_oklab,var(--fc-event-color)_10%,transparent)]! data-hovered:bg-[color-mix(in_oklab,var(--fc-event-color)_17%,transparent)]! [&_span]:font-normal';
+
+// The registry's 25% fill is too close to the faded one on a dark background.
+export const TAKEN_EVENT_CLASS =
+  'dark:bg-[color-mix(in_oklab,var(--fc-event-color)_40%,var(--background))]! dark:hover:bg-[color-mix(in_oklab,var(--fc-event-color)_45%,var(--background))]!';
 
 const NO_NAME = 'No name';
 export const STUDIO_NAME = 'Studio';
@@ -153,6 +156,11 @@ export interface BuildCalendarEventsOptions {
    * session rather than the booking, since teachers' schedule has no names.
    */
   viewerName?: string;
+  /**
+   * Whether someone could still join a shared room booking: it isn't over and
+   * the room isn't full. Left out, every shared room booking counts as open.
+   */
+  hasSpace?: (booking: BookingView) => boolean;
 }
 
 /**
@@ -162,6 +170,8 @@ export interface BuildCalendarEventsOptions {
  *   (matched by uid against `mine`, since the schedule doesn't say who booked
  *   for teachers) highlighted. With `showMine`, the user's bookings in other
  *   rooms are added as a "busy elsewhere" layer.
+ *   Bookings that leave the room free to book are faded: other people's shared
+ *   room bookings with space left, and the "busy elsewhere" layer.
  * - No room: only the user's bookings, across all rooms.
  *
  * Cancelled bookings are not shown.
@@ -171,7 +181,7 @@ export function buildCalendarEvents(
   showMine: boolean,
   schedule: BookingView[],
   mine: BookingView[],
-  { showBooker, viewerName }: BuildCalendarEventsOptions
+  { showBooker, viewerName, hasSpace = () => true }: BuildCalendarEventsOptions
 ): EventInput[] {
   const myBookings = mine.filter(isActive);
 
@@ -186,7 +196,7 @@ export function buildCalendarEvents(
           shareable: b.shareable,
           mine: true,
         },
-        { color: MINE_COLOR }
+        { color: MINE_COLOR, className: TAKEN_EVENT_CLASS }
       )
     );
   }
@@ -212,11 +222,12 @@ export function buildCalendarEvents(
       shareable: b.shareable,
       mine: isMine,
     };
-    if (isMine) return toEvent(b, props, { color: MINE_COLOR });
-    if (looksAvailable(b)) {
-      return toEvent(b, props, { color: SHARED_COLOR, className: SHARED_EVENT_CLASS });
-    }
-    return toEvent(b, props, { color: OTHERS_COLOR });
+    // Studio bookings are never shared, whatever the flag says.
+    const open = !isMine && b.shareable && !b.forStudio && hasSpace(b);
+    return toEvent(b, props, {
+      color: isMine ? MINE_COLOR : OTHERS_COLOR,
+      className: open ? OPEN_EVENT_CLASS : TAKEN_EVENT_CLASS,
+    });
   });
 
   if (showMine) {
@@ -236,7 +247,8 @@ export function buildCalendarEvents(
           },
           {
             id: `busy-${b.uid}`,
-            color: BUSY_ELSEWHERE_COLOR,
+            color: MINE_COLOR,
+            className: OPEN_EVENT_CLASS,
           }
         )
       );

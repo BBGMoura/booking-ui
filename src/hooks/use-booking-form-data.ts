@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getClassTypes, getDanceClass } from '@/lib/api/danceClass';
-import { getPublicStudioSettings } from '@/lib/api/settings';
+import { useSharedRoomMax } from '@/hooks/use-shared-room-max';
 import type { ClassType } from '@/lib/types/booking';
 
 /**
@@ -17,7 +17,7 @@ import type { ClassType } from '@/lib/types/booking';
 export function useBookingFormData(classType: ClassType | undefined) {
   const [classTypes, setClassTypes] = useState<ClassType[] | null>(null);
   const [classTypesFailed, setClassTypesFailed] = useState(false);
-  const [sharedRoomMax, setSharedRoomMax] = useState<number | null>(null);
+  const sharedRoomMax = useSharedRoomMax();
   // Tagged with its class type, so a switch never shows the previous price.
   const [price, setPrice] = useState<{ classType: ClassType; perHour: number } | null>(null);
 
@@ -31,12 +31,6 @@ export function useBookingFormData(classType: ClassType | undefined) {
       .catch(() => {
         if (current) setClassTypesFailed(true);
       });
-    // Without the limit the form just leaves it out, so a failure needs no message.
-    getPublicStudioSettings()
-      .then((settings) => {
-        if (current) setSharedRoomMax(settings.sharedRoomMax);
-      })
-      .catch(() => {});
     return () => {
       current = false;
     };

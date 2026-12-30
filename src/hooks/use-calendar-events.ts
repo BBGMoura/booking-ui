@@ -3,6 +3,7 @@ import { addWeeks, startOfWeek } from 'date-fns';
 import type { EventInput } from '@fullcalendar/react';
 import { getMyBookingsInRange, getRoomSchedule } from '@/lib/api/booking';
 import { ROOMS, type BookingView, type Room } from '@/lib/types/booking';
+import { hasSpaceToShare } from '@/lib/utils/bookingConflicts';
 import { buildCalendarEvents } from '@/lib/utils/calendarEvents';
 
 export interface DateRange {
@@ -88,6 +89,8 @@ export interface UseCalendarEventsOptions {
   showBooker: boolean;
   /** The logged-in user's name, shown on their own bookings. */
   viewerName?: string;
+  /** The most shared room bookings at once, from Settings; null while unknown. */
+  sharedRoomMax?: number | null;
 }
 
 /**
@@ -117,7 +120,7 @@ export function useCalendarEvents(
   room: Room | null,
   showMine: boolean,
   range: DateRange | null,
-  { showBooker, viewerName }: UseCalendarEventsOptions
+  { showBooker, viewerName, sharedRoomMax = null }: UseCalendarEventsOptions
 ) {
   const [loaded, setLoaded] = useState<ReadonlyMap<string, RangeData>>(() => new Map());
   const [error, setError] = useState<string | null>(null);
@@ -207,17 +210,14 @@ export function useCalendarEvents(
   }, [weeks]);
 
   const data = useMemo(() => dataFor(loaded, weeks), [loaded, weeks]);
-  const events: EventInput[] = useMemo(
-    () =>
-      buildCalendarEvents(
-        room,
-        showMine,
-        data && room ? data.schedules[room] : [],
-        data?.mine ?? [],
-        { showBooker, viewerName }
-      ),
-    [room, showMine, data, showBooker, viewerName]
-  );
+  const events: EventInput[] = useMemo(() => {
+    const schedule = data && room ? data.schedules[room] : [];
+    return buildCalendarEvents(room, showMine, schedule, data?.mine ?? [], {
+      showBooker,
+      viewerName,
+      hasSpace: (booking) => hasSpaceToShare(schedule, booking, sharedRoomMax),
+    });
+  }, [room, showMine, data, showBooker, viewerName, sharedRoomMax]);
 
   // Drops a cancelled booking from every loaded range, so it disappears
   // without waiting for a refetch.
