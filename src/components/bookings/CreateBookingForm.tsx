@@ -26,6 +26,7 @@ import { Switch } from '@/components/ui/switch';
 import { useBookingAvailability } from '@/hooks/use-booking-availability';
 import { useBookingFormData } from '@/hooks/use-booking-form-data';
 import { createBooking } from '@/lib/api/booking';
+import { hasUnshareableBooking } from '@/lib/utils/bookingConflicts';
 import type { BookingView } from '@/lib/types/booking';
 import {
   type BookingDraft,
@@ -97,9 +98,9 @@ export function CreateBookingForm({
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
     mode: 'onTouched',
-    defaultValues: { isShareable: false, ...draftValues(draft) },
+    defaultValues: { isShareable: true, ...draftValues(draft) },
   });
-  const [room, date, start, end, classType, isShareable] = form.watch([
+  const [room, date, start, end, classType, wantsShared] = form.watch([
     'room',
     'date',
     'start',
@@ -110,10 +111,16 @@ export function CreateBookingForm({
   const { classTypes, classTypesFailed, pricePerHour, noCharge, sharedRoomMax } =
     useBookingFormData(classType);
 
-  // Closed takes the whole room, so it can't be shared.
-  useEffect(() => {
-    if (noCharge && isShareable) form.setValue('isShareable', false);
-  }, [noCharge, isShareable, form]);
+  // The switch is the user's choice; it's overridden (not changed) while the
+  // booking can't be shared, so it comes back on if the cause goes away.
+  const hasTime = !!date && start != null && end != null && end > start;
+  const takenByUnshareable =
+    !noCharge &&
+    !!schedule &&
+    hasTime &&
+    hasUnshareableBooking(schedule, { start: atMinutes(date, start), end: atMinutes(date, end) });
+  const sharingBlocked = noCharge || takenByUnshareable;
+  const isShareable = wantsShared && !sharingBlocked;
 
   // A new draft after mount moves the room and time; the rest stays as chosen.
   const appliedDraft = useRef(draft);
@@ -171,7 +178,7 @@ export function CreateBookingForm({
       const booking = await createBooking({
         room: values.room,
         classType: values.classType,
-        isShareable: values.isShareable,
+        isShareable,
         // The schema rejects a missing time, so both are set here.
         dateFrom: toOffsetDateTime(atMinutes(values.date, values.start!)),
         dateTo: toOffsetDateTime(atMinutes(values.date, values.end!)),
@@ -197,7 +204,6 @@ export function CreateBookingForm({
     setIsLoading(false);
   }
 
-  const hasTime = !!date && start != null && end != null && end > start;
   const minutes = hasTime ? end - start : null;
   const total = minutes !== null && pricePerHour !== null ? (pricePerHour * minutes) / 60 : null;
 
@@ -258,16 +264,18 @@ export function CreateBookingForm({
                   <FieldDescription>
                     {noCharge
                       ? 'Closed takes the whole room.'
-                      : sharedRoomMax === null
-                        ? 'Other people can book the room at the same time.'
-                        : `Up to ${sharedRoomMax} people can book the room at the same time.`}
+                      : takenByUnshareable
+                        ? 'Another booking at this time can’t be shared, so this one can’t be either.'
+                        : sharedRoomMax === null
+                          ? 'Other people can book the room at the same time.'
+                          : `Up to ${sharedRoomMax} people can book the room at the same time. Turn off to have the room to yourself (full price).`}
                   </FieldDescription>
                 </FieldContent>
                 <Switch
                   id="booking-shareable"
-                  checked={noCharge ? false : field.value}
+                  checked={isShareable}
                   onCheckedChange={field.onChange}
-                  disabled={isLoading || noCharge}
+                  disabled={isLoading || sharingBlocked}
                 />
               </Field>
             )}

@@ -172,7 +172,9 @@ describe('CreateBookingForm', () => {
     renderForm();
 
     expect(
-      await screen.findByText('Up to 6 people can book the room at the same time.')
+      await screen.findByText(
+        'Up to 6 people can book the room at the same time. Turn off to have the room to yourself (full price).'
+      )
     ).toBeInTheDocument();
   });
 
@@ -186,6 +188,89 @@ describe('CreateBookingForm', () => {
         screen.getByText('Other people can book the room at the same time.')
       ).toBeInTheDocument()
     );
+  });
+
+  describe('Shared room by default', () => {
+    it('starts on, with the hint and the limit from Settings', async () => {
+      renderForm();
+
+      expect(screen.getByRole('switch', { name: 'Shared room' })).toBeChecked();
+      expect(
+        await screen.findByText(
+          'Up to 3 people can book the room at the same time. Turn off to have the room to yourself (full price).'
+        )
+      ).toBeInTheDocument();
+    });
+
+    it('starts on when Settings could not be loaded', async () => {
+      jest.mocked(getPublicStudioSettings).mockRejectedValue(new Error('offline'));
+      renderForm();
+
+      expect(screen.getByRole('switch', { name: 'Shared room' })).toBeChecked();
+    });
+
+    it('books as shared unless the user turns it off', async () => {
+      renderForm();
+      await choose('Booking type', 'Private');
+      await submit();
+      await waitFor(() =>
+        expect(createBooking).toHaveBeenLastCalledWith(
+          expect.objectContaining({ isShareable: true })
+        )
+      );
+    });
+
+    it('books as not shared once the user turns it off', async () => {
+      renderForm();
+      await choose('Booking type', 'Private');
+      await userEvent.click(screen.getByRole('switch', { name: 'Shared room' }));
+      await submit();
+      await waitFor(() =>
+        expect(createBooking).toHaveBeenLastCalledWith(
+          expect.objectContaining({ isShareable: false })
+        )
+      );
+    });
+
+    it('starts on again after a draft without a choice', async () => {
+      renderForm({ ...dragged, classType: 'PRIVATE' });
+
+      expect(screen.getByRole('switch', { name: 'Shared room' })).toBeChecked();
+    });
+
+    it('is turned off, disabled and explained when the slot has a booking that is not shared', async () => {
+      renderForm(dragged, [booked(new Date(2026, 10, 18, 11), new Date(2026, 10, 18, 12))]);
+
+      const shared = screen.getByRole('switch', { name: 'Shared room' });
+      expect(shared).not.toBeChecked();
+      expect(shared).toBeDisabled();
+      expect(
+        screen.getByText(
+          'Another booking at this time can’t be shared, so this one can’t be either.'
+        )
+      ).toBeInTheDocument();
+      await choose('Booking type', 'Private');
+      await submit();
+      await waitFor(() =>
+        expect(createBooking).toHaveBeenCalledWith(expect.objectContaining({ isShareable: false }))
+      );
+    });
+
+    it('stays on when the slot only has shared bookings', async () => {
+      renderForm(dragged, [booked(new Date(2026, 10, 18, 11), new Date(2026, 10, 18, 12), true)]);
+
+      expect(screen.getByRole('switch', { name: 'Shared room' })).toBeChecked();
+    });
+
+    it('turns back on when the time moves away from the unshared booking', async () => {
+      renderForm(dragged, [booked(new Date(2026, 10, 18, 11), new Date(2026, 10, 18, 12))]);
+      expect(screen.getByRole('switch', { name: 'Shared room' })).toBeDisabled();
+
+      await choose('Start', '13:00');
+
+      expect(screen.getByRole('switch', { name: 'Shared room' })).toBeChecked();
+      expect(screen.getByRole('switch', { name: 'Shared room' })).toBeEnabled();
+    });
   });
 
   describe('when an admin picks Closed', () => {
@@ -231,6 +316,7 @@ describe('CreateBookingForm', () => {
 
       expect(await screen.findByText('£30.00')).toBeInTheDocument();
       expect(screen.getByRole('switch', { name: 'Shared room' })).toBeEnabled();
+      expect(screen.getByRole('switch', { name: 'Shared room' })).toBeChecked();
     });
   });
 
@@ -301,7 +387,6 @@ describe('CreateBookingForm', () => {
     const { onBooked } = renderForm();
     await choose('Room', 'Fosse');
     await choose('Booking type', 'Private');
-    await userEvent.click(screen.getByRole('switch', { name: 'Shared room' }));
     await submit();
 
     await waitFor(() => expect(onBooked).toHaveBeenCalledWith(saved));
@@ -338,7 +423,8 @@ describe('CreateBookingForm', () => {
 
     rerender(dragged, [booked(new Date(2026, 10, 18, 11), new Date(2026, 10, 18, 12))]);
 
-    expect(screen.getByRole('alert')).toHaveTextContent(/Overlaps a booking \(11:00–12:00\)/);
+    // The clash also turns Shared room off, which starts a new set of choices.
+    expect(screen.getByRole('status')).toHaveTextContent(/Overlaps a booking \(11:00–12:00\)/);
   });
 
   it('turns the overlap warning into an error once the backend refuses, until the time changes', async () => {
@@ -368,7 +454,6 @@ describe('CreateBookingForm', () => {
       .mockResolvedValueOnce({} as never);
     const { onBooked, onConflict } = renderForm();
     await choose('Booking type', 'Other');
-    await userEvent.click(screen.getByRole('switch', { name: 'Shared room' }));
     await submit();
 
     expect(await screen.findByText(HIGH_DEMAND_MESSAGE)).toBeInTheDocument();
@@ -447,6 +532,7 @@ describe('CreateBookingForm', () => {
   it('suggests sharing when the only overlaps are shareable', async () => {
     renderForm(dragged, [booked(new Date(2026, 10, 18, 11), new Date(2026, 10, 18, 12), true)]);
 
+    await userEvent.click(screen.getByRole('switch', { name: 'Shared room' }));
     expect(await screen.findByRole('status')).toHaveTextContent(/Turn on Shared room/);
 
     await userEvent.click(screen.getByRole('switch', { name: 'Shared room' }));
@@ -478,7 +564,7 @@ describe('CreateBookingForm', () => {
         date: start,
         start: 10 * 60,
         end: 11 * 60 + 30,
-        isShareable: false,
+        isShareable: true,
       })
     );
 

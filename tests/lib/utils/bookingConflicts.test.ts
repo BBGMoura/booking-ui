@@ -1,5 +1,5 @@
 import type { BookingView } from '@/lib/types/booking';
-import { findConflict as find } from '@/lib/utils/bookingConflicts';
+import { findConflict as find, hasUnshareableBooking } from '@/lib/utils/bookingConflicts';
 
 // 2026-11-18, hours and minutes in local time.
 const at = (hours: number, minutes = 0) => new Date(2026, 10, 18, hours, minutes);
@@ -104,5 +104,22 @@ describe('findConflict', () => {
       earlier,
       later,
     ]);
+  });
+});
+
+describe('hasUnshareableBooking', () => {
+  it('is true for an overlapping booking that is not shareable', () => {
+    expect(
+      hasUnshareableBooking([booking(at(10, 30), at(11, 30))], { start: at(10), end: at(11) })
+    ).toBe(true);
+  });
+
+  it('ignores shareable, cancelled and touching bookings', () => {
+    const schedule = [
+      booking(at(10, 30), at(11, 30), true),
+      booking(at(10, 30), at(11, 30), false, 'CANCELLED'),
+      booking(at(11), at(12)),
+    ];
+    expect(hasUnshareableBooking(schedule, { start: at(10), end: at(11) })).toBe(false);
   });
 });
