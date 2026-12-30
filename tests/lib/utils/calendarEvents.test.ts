@@ -21,6 +21,48 @@ const admin = { showBooker: true };
 
 const props = (e: EventInput) => e.extendedProps as BookingEventProps;
 
+describe('buildCalendarEvents colours', () => {
+  const colourOf = (e: EventInput) => e.color;
+
+  it('colours mine, others, others shared room and busy elsewhere apart', () => {
+    const schedule = [
+      booking('a', 'ASTAIRE'),
+      booking('x', 'ASTAIRE'),
+      booking('s', 'ASTAIRE', { shareable: true }),
+    ];
+    const mine = [booking('a', 'ASTAIRE'), booking('b', 'FOSSE')];
+    const events = buildCalendarEvents('ASTAIRE', true, schedule, mine, teacher);
+    expect(events.map((e) => [e.id, colourOf(e)])).toEqual([
+      ['a', 'var(--booking-mine)'],
+      ['x', 'var(--booking-others)'],
+      ['s', 'var(--booking-shared)'],
+      ['busy-b', 'var(--booking-busy-elsewhere)'],
+    ]);
+  });
+
+  it('only gives others shared room bookings the available look', () => {
+    const schedule = [
+      booking('a', 'ASTAIRE', { shareable: true }),
+      booking('x', 'ASTAIRE'),
+      booking('s', 'ASTAIRE', { shareable: true }),
+    ];
+    const mine = [booking('a', 'ASTAIRE', { shareable: true })];
+    const events = buildCalendarEvents('ASTAIRE', false, schedule, mine, teacher);
+    expect(events.map((e) => [e.id, !!e.className])).toEqual([
+      ['a', false],
+      ['x', false],
+      ['s', true],
+    ]);
+  });
+
+  it('never makes a studio booking look available', () => {
+    const closed = booking('c', 'ASTAIRE', { forStudio: true, shareable: true });
+    const [event] = buildCalendarEvents('ASTAIRE', false, [closed], [], teacher);
+    expect(event.color).toBe('var(--booking-others)');
+    expect(event.className).toBeUndefined();
+  });
+});
+
 describe('buildCalendarEvents', () => {
   it('with no room shows only my bookings across rooms, headed by room', () => {
     const mine = [booking('a', 'ASTAIRE'), booking('b', 'ALEX_MOORE', { classType: 'GROUP' })];

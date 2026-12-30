@@ -16,9 +16,21 @@ export const CLASS_TYPE_LABELS: Record<ClassType, string> = {
   OTHER: 'Other',
 };
 
-const OTHERS_COLOR = 'var(--chart-2)';
-export const MINE_COLOR = 'var(--chart-1)';
-const BUSY_ELSEWHERE_COLOR = 'var(--muted-foreground)';
+// Booking colours are their own theme tokens, so each means the same in light
+// and dark mode (the chart colours change hue between modes).
+export const MINE_COLOR = 'var(--booking-mine)';
+const OTHERS_COLOR = 'var(--booking-others)';
+const SHARED_COLOR = 'var(--booking-shared)';
+const BUSY_ELSEWHERE_COLOR = 'var(--booking-busy-elsewhere)';
+
+// Someone else's shared room booking: a pale green fill inside a dashed outline
+// reads as "you can still book here". Important, as the registry's tile
+// classes set their own border and background.
+export const SHARED_EVENT_CLASS =
+  'border-dashed! border-[color-mix(in_oklab,var(--fc-event-color)_60%,var(--foreground))]! bg-[color-mix(in_oklab,var(--fc-event-color)_12%,var(--background))]!';
+
+/** Studio bookings are never shared, so they never look available. */
+const looksAvailable = (b: BookingView) => b.shareable && !b.forStudio;
 
 const NO_NAME = 'No name';
 export const STUDIO_NAME = 'Studio';
@@ -200,7 +212,11 @@ export function buildCalendarEvents(
       shareable: b.shareable,
       mine: isMine,
     };
-    return toEvent(b, props, { color: isMine ? MINE_COLOR : OTHERS_COLOR });
+    if (isMine) return toEvent(b, props, { color: MINE_COLOR });
+    if (looksAvailable(b)) {
+      return toEvent(b, props, { color: SHARED_COLOR, className: SHARED_EVENT_CLASS });
+    }
+    return toEvent(b, props, { color: OTHERS_COLOR });
   });
 
   if (showMine) {
