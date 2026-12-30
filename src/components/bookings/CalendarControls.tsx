@@ -24,6 +24,7 @@ export function CalendarControls({
   return (
     <div className="flex flex-wrap items-center gap-3">
       <ToggleGroup
+        data-tour="room-selector"
         type="single"
         spacing={1}
         value={room ?? ''}
@@ -47,6 +48,7 @@ export function CalendarControls({
       </ToggleGroup>
       <Separator orientation="vertical" className="data-[orientation=vertical]:h-5" />
       <Toggle
+        data-tour="show-mine"
         className="text-foreground/60 hover:text-foreground hover:bg-foreground/5 data-[state=on]:bg-foreground/10 data-[state=on]:text-foreground"
         pressed={showMine}
         disabled={showMineLocked}

@@ -10,6 +10,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { navTourId } from '@/lib/tour/steps';
 import { mainNavItems, adminNavItems, isNavItemActive } from '@/lib/config/nav';
 
 interface NavMainProps {
@@ -27,7 +28,11 @@ export function NavMain({ isAdmin }: NavMainProps) {
           <SidebarMenu>
             {mainNavItems.map((item) => (
               <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton asChild isActive={isNavItemActive(pathname, item.url)}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isNavItemActive(pathname, item.url)}
+                  data-tour={navTourId(item.url)}
+                >
                   <Link href={item.url}>
                     <item.icon />
                     <span>{item.title}</span>
@@ -46,7 +51,11 @@ export function NavMain({ isAdmin }: NavMainProps) {
             <SidebarMenu>
               {adminNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={isNavItemActive(pathname, item.url)}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isNavItemActive(pathname, item.url)}
+                    data-tour={navTourId(item.url)}
+                  >
                     <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
