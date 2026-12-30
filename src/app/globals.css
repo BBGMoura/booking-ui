@@ -125,3 +125,56 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Guided tour (driver.js): the popover follows the theme in light and dark. */
+.driver-popover.tour-popover {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  max-width: min(22rem, calc(100vw - 2rem));
+}
+.driver-popover.tour-popover .driver-popover-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.driver-popover.tour-popover .driver-popover-description,
+.driver-popover.tour-popover .driver-popover-progress-text {
+  color: var(--muted-foreground);
+}
+.driver-popover.tour-popover .driver-popover-close-btn {
+  color: var(--muted-foreground);
+}
+.driver-popover.tour-popover .driver-popover-close-btn:hover {
+  color: var(--foreground);
+}
+.driver-popover.tour-popover .driver-popover-footer button {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  text-shadow: none;
+}
+.driver-popover.tour-popover .driver-popover-footer button.driver-popover-prev-btn {
+  background-color: transparent;
+  color: var(--foreground);
+  border-color: var(--border);
+}
+.driver-popover.tour-popover .driver-popover-footer button.tour-skip {
+  background-color: transparent;
+  color: var(--muted-foreground);
+  border-color: transparent;
+  margin-right: auto;
+}
+.driver-popover.tour-popover .driver-popover-arrow-side-top {
+  border-top-color: var(--popover);
+}
+.driver-popover.tour-popover .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--popover);
+}
+.driver-popover.tour-popover .driver-popover-arrow-side-left {
+  border-left-color: var(--popover);
+}
+.driver-popover.tour-popover .driver-popover-arrow-side-right {
+  border-right-color: var(--popover);
+}

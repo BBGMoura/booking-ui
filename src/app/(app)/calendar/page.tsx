@@ -84,7 +84,7 @@ export default function CalendarPage() {
     // the whole page scrolls, since a viewport-high grid would be too short.
     // On phones the calendar fills the page: the negative margin cancels the
     // layout's padding (p-10), and the controls and error put back their own.
-    <div className="flex min-h-0 flex-1 flex-col gap-4 max-md:-m-10">
+    <div data-tour="calendar" className="flex min-h-0 flex-1 flex-col gap-4 max-md:-m-10">
       <div className="flex items-start justify-between gap-3 max-md:px-4 max-md:pt-4">
         <CalendarControls
           room={room}
@@ -94,6 +94,7 @@ export default function CalendarPage() {
           onShowMineChange={setShowMine}
         />
         <Button
+          data-tour="new-booking"
           className="hidden shrink-0 sm:inline-flex"
           onClick={booking.openNew}
           disabled={booking.isOpen}
@@ -106,6 +107,7 @@ export default function CalendarPage() {
           floats bottom right, where a page's main action usually sits. */}
       <Button
         size="icon"
+        data-tour="new-booking"
         className="fixed right-5 bottom-5 z-40 size-14 rounded-full shadow-lg sm:hidden [&_svg:not([class*='size-'])]:size-6"
         aria-label="New booking"
         onClick={booking.openNew}
@@ -118,7 +120,10 @@ export default function CalendarPage() {
         </p>
       )}
       <div className="flex min-h-0 flex-1 gap-4">
-        <div className="bg-card relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-2xl border shadow-sm max-md:rounded-none max-md:border-x-0 max-md:shadow-none">
+        <div
+          data-tour="calendar-grid"
+          className="bg-card relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-2xl border shadow-sm max-md:rounded-none max-md:border-x-0 max-md:shadow-none"
+        >
           {loading && (
             // A thin bar rather than a spinner over the grid, so a quick load
             // doesn't flash anything big.

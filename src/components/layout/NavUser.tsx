@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronsUpDown, User, LogOut } from 'lucide-react';
+import { ChevronsUpDown, User, LogOut, Compass } from 'lucide-react';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import {
   DropdownMenu,
@@ -13,12 +13,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { useTour } from '@/components/tour/TourProvider';
 import { useAuth } from '@/lib/context/AuthContext';
 import { getInitials } from '@/lib/utils/userUtils';
 
 export function NavUser() {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { startTour } = useTour();
   const initials = getInitials(user);
 
   function handleLogout() {
@@ -33,6 +35,7 @@ export function NavUser() {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
+              data-tour="user-menu"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
@@ -77,10 +80,19 @@ export function NavUser() {
                 Profile
               </Link>
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
               Log out
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {/* Last and muted: it's help, not something to do every visit. */}
+            <DropdownMenuItem
+              className="text-muted-foreground text-xs"
+              // Waits for the menu to close so the tour isn't pulled back to it.
+              onSelect={() => setTimeout(startTour, 0)}
+            >
+              <Compass className="mr-2 h-3.5 w-3.5" />
+              Take the tour
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

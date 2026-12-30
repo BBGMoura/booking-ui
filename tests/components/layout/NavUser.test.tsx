@@ -11,6 +11,11 @@ jest.mock('next/navigation', () => ({
 
 jest.mock('@/lib/context/AuthContext');
 
+const mockStartTour = jest.fn();
+jest.mock('@/components/tour/TourProvider', () => ({
+  useTour: () => ({ startTour: mockStartTour }),
+}));
+
 jest.mock('@/components/ui/sidebar', () => ({
   SidebarMenu: ({ children }: { children: React.ReactNode }) => <ul>{children}</ul>,
   SidebarMenuItem: ({ children }: { children: React.ReactNode }) => <li>{children}</li>,
@@ -111,6 +116,30 @@ describe('NavUser', () => {
       await userEvent.click(await screen.findByText('Log out'));
 
       expect(mockPush).toHaveBeenCalledWith('/login');
+    });
+  });
+
+  describe('take the tour', () => {
+    beforeEach(() => jest.useFakeTimers({ advanceTimers: true }));
+    afterEach(() => jest.useRealTimers());
+
+    it('is the last item in the menu, after Log out', async () => {
+      render(<NavUser />);
+
+      await userEvent.click(screen.getByRole('button'));
+      const items = (await screen.findAllByRole('menuitem')).map((i) => i.textContent);
+
+      expect(items).toEqual(['Profile', 'Log out', 'Take the tour']);
+    });
+
+    it('starts the tour when clicked', async () => {
+      render(<NavUser />);
+
+      await userEvent.click(screen.getByRole('button'));
+      await userEvent.click(await screen.findByText('Take the tour'));
+      jest.runAllTimers();
+
+      expect(mockStartTour).toHaveBeenCalledTimes(1);
     });
   });
 });
